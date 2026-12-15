@@ -1,0 +1,146 @@
+# EXP-03 — Single source of truth (Cold Staging + Spark burst)
+# Paths are resolved relative to the experiment workspace root.
+experiment: EXP-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico
+seed: 42
+
+model:
+  primary: Qwen/Qwen3-4B-Instruct-2507
+  primary_local_dir: /home/ucab-spark1/models/qwen3-4b-instruct
+  fallback: Qwen/Qwen2.5-Coder-1.5B-Instruct
+  fallback_local_dir: ""
+  dtype: bfloat16
+  max_seq_length: 1024
+  local_files_only: true
+  enable_thinking: false
+
+tokenizer:
+  pad_side: right
+
+train:
+  effective_batch_size: 16
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  epochs: 3
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  save_every_steps: 50
+  early_stop_patience: 2
+  val_files:
+    - data/splits/eval_axis_a.jsonl
+    - data/splits/eval_axis_b.jsonl
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  lr: 1.5e-4
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+full_ft:
+  lr: 2.0e-5
+  max_lr: 5.0e-5
+  optimizer: bnb8bit          # bnb8bit | adafactor | adamw_torch (CLI: --optimizer)
+  auto_fallback: true
+  # Pre-approved fallback order if bitsandbytes 8-bit AdamW fails on Spark:
+  optimizer_fallbacks:
+    - optimizer: adafactor
+      model: Qwen/Qwen3-4B-Instruct-2507
+    - optimizer: adamw_torch
+      model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+
+rag:
+  corpus_path: data/corpus/aetheris_v_manual.md
+  index_dir: data/rag_index
+  embedder: intfloat/multilingual-e5-small
+  embedding_backend: auto    # auto | transformers | tfidf
+  chunk_tokens: 300
+  chunk_overlap: 50
+  top_k_retrieve: 6
+  top_k: 3
+  reranker:
+    enabled: false            # enable after starting llama-server on 127.0.0.1:8103
+    host: 127.0.0.1
+    port: 8103
+    model_path: ~/models/reranker/bge-reranker-v2-m3-Q4_K_M.gguf
+    llama_server_bin: ~/llama.cpp/build/bin/llama-server
+    timeout_s: 3.0
+
+eval:
+  temperature: 0.0
+  top_p: 1.0
+  seed: 42
+  do_sample: false
+  max_new_tokens: 256
+  c1_gate_axis_a_max_pct: 2.0
+  c1_gate_axis_c_min_pct: 75.0
+
+data:
+  corpus_path: data/corpus/aetheris_v_manual.md
+  splits_dir: data/splits
+  replay_dataset: yahma/alpaca-cleaned
+  replay_license: cc-by-4.0
+  replay_seed: 42
+  counts:
+    train_a: 1000
+    train_b: 1000
+    train_replay: 300
+    train_format_context: 200
+    train_format_b: 1000
+    eval_axis_a: 100
+    eval_axis_b: 100
+    eval_axis_c: 50
+  near_dedup_jaccard_threshold: 0.8
+
+paths:
+  data_dir: data
+  corpus: data/corpus/aetheris_v_manual.md
+  splits_dir: data/splits
+  rag_index_dir: data/rag_index
+  checkpoints_dir: artifacts/checkpoints
+  reports_dir: artifacts/reports
+  results_dir: results
+
+runs:
+  c1:
+    kind: baseline
+    rag: false
+    adapter: null
+  c2:
+    kind: baseline
+    rag: true
+    adapter: null
+  c3:
+    kind: lora
+    rag: false
+    adapter: c3_lora
+    train_file: data/splits/train_ab.jsonl
+    checkpoint: c3_lora
+  c4:
+    kind: full_ft
+    rag: false
+    adapter: null
+    train_file: data/splits/train_ab.jsonl
+    checkpoint: c4_full_ft
+  c5:
+    kind: full_ft
+    rag: false
+    adapter: null
+    train_file: data/splits/train_ab.jsonl
+    replay_file: data/splits/train_replay.jsonl
+    checkpoint: c5_full_ft_replay
+  c6:
+    kind: lora
+    rag: true
+    adapter: c6_lora_format
+    train_file: data/splits/train_format_only.jsonl
+    checkpoint: c6_lora_format
