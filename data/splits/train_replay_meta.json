@@ -1,0 +1,11 @@
+{
+  "source": "yahma/alpaca-cleaned",
+  "source_url": "https://huggingface.co/datasets/yahma/alpaca-cleaned/resolve/main/alpaca_data_cleaned.json",
+  "license": "cc-by-4.0",
+  "seed": 42,
+  "requested_rows": 300,
+  "rows_selected": 300,
+  "rows_total": 51760,
+  "rows_eligible": 19896,
+  "filter": "non-empty instruction/output; output 25-150 words; token length 20-250 when tokenizer available; no Aetheris overlap"
+}

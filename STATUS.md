@@ -26,3 +26,7 @@ Full fine-tuning vs LoRA vs RAG y olvido catastrófico sobre corpus ficticio cer
 1. Generar manual y splits Aetheris-V; descargar/preparar 300 pares replay; auditar G1/G2 y fuga.
 2. Implementar scripts 01–06 y probar graders + RAG + masking en CPU.
 3. Fijar `requirements.lock` y validar smoke 8-bit antes de C4/C5.
+
+## Actualización (cierre Cold Staging)
+
+Cold Staging completado: scripts, datasets auditados, `requirements.lock` y `results/dry_run_report.json` presentes. Dry-run CPU/mock ejecutado; NO hubo ejecución real en Spark. Próximo paso: Hot Burst en `dgx-spark` cuando se retome.

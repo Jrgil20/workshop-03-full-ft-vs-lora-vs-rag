@@ -1,0 +1,22 @@
+# EXP-03 top-level dependencies (cold staging -> Spark burst).
+# Embedding uses transformers AutoModel+AutoTokenizer (intfloat/multilingual-e5-small),
+# so sentence-transformers is NOT required.
+torch
+transformers>=4.51,<5.0
+tokenizers
+safetensors
+accelerate
+peft
+trl
+datasets
+pydantic>=2.0
+numpy
+PyYAML
+psutil
+datasketch
+faiss-cpu
+nvidia-ml-py
+sentencepiece
+
+# Optional: 8-bit AdamW on CUDA (fallback chain uses adafactor / adamw_torch if unavailable)
+# bitsandbytes

@@ -16,7 +16,7 @@ import numpy as np
 
 from exp03_common import (
     WORKSPACE_ROOT,
-    load_tokenizer,
+    load_tokenizer_robust,
     normalize_text,
     read_json,
     read_jsonl,
@@ -76,46 +76,103 @@ def chunk_manual(
     overlap: int = 50,
     tokenizer=None,
 ) -> List[Dict[str, Any]]:
-    spans, counter = get_token_spans(text, tokenizer=tokenizer)
-    n = len(spans)
+    """Section-aware chunking: every markdown section stays intact when <= chunk_tokens.
+
+    Large sections are split with a sliding window (chunk_tokens, overlap) and small
+    sections prepend up to `overlap` tokens from the previous chunk tail when the
+    combined chunk stays within chunk_tokens. Chunks never exceed chunk_tokens.
+    """
     stride = max(1, chunk_tokens - overlap)
-    chunks: List[Dict[str, Any]] = []
+    spans, counter = get_token_spans(text, tokenizer=tokenizer)
+    if not spans:
+        return []
+    # Markdown sections at #, ##, ### headings (preamble included as its own section)
+    matches = list(re.finditer(r"(?m)^#{1,3} ", text))
+    bounds: List[Tuple[int, int]] = []
+    if matches:
+        if matches[0].start() > 0:
+            bounds.append((0, matches[0].start()))
+        for i, m in enumerate(matches):
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+            bounds.append((m.start(), end))
+    else:
+        bounds = [(0, len(text))]
+
     headings: List[Tuple[int, str]] = []
-    for line in text.splitlines():
-        if line.startswith("#"):
-            idx = text.find(line)
-            if idx >= 0:
-                headings.append((idx, line.lstrip("# ").strip()))
-    start = 0
-    while start < n:
-        end = min(start + chunk_tokens, n)
-        c_start = spans[start][0]
-        c_end = spans[end - 1][1]
+    for line_match in re.finditer(r"(?m)^#{1,3} .+$", text):
+        headings.append((line_match.start(), line_match.group(0).lstrip("# ").strip()))
+
+    chunks: List[Dict[str, Any]] = []
+    global_tok_offset = 0
+    prev_tail_spans: List[Tuple[int, int]] = []  # char spans of last <= overlap tokens of previous chunk
+
+    def add_chunk(c_start: int, c_end: int, tok_start: int, tok_end: int, section_heading: str) -> Dict[str, Any]:
         chunk_text = text[c_start:c_end]
+        local_spans, _ = get_token_spans(chunk_text, tokenizer=tokenizer)
+        n_tok = len(local_spans)
         chunk_headings = []
         for h_start, h_text in headings:
-            if c_start <= h_start < c_end or h_text in chunk_text.splitlines()[0:3]:
+            if c_start <= h_start < c_end or h_text in chunk_text:
                 chunk_headings.append(h_text)
-        if not chunk_headings:
-            # fall back: any heading text contained in chunk
-            for h_start, h_text in headings:
-                if h_text in chunk_text:
-                    chunk_headings.append(h_text)
-        chunks.append({
+        if section_heading and section_heading not in chunk_headings:
+            chunk_headings.insert(0, section_heading)
+        rec = {
             "id": f"chunk_{len(chunks)+1:04d}",
             "text": chunk_text,
-            "token_start": start,
-            "token_end": end,
-            "n_tokens": end - start,
+            "token_start": tok_start,
+            "token_end": tok_end,
+            "n_tokens": n_tok,
             "char_start": c_start,
             "char_end": c_end,
             "headings": chunk_headings[:5],
             "anchors": extract_anchors(chunk_text),
             "token_counter": counter,
-        })
-        if end >= n:
-            break
-        start += stride
+        }
+        chunks.append(rec)
+        return rec
+
+    for sec_start, sec_end in bounds:
+        section_text = text[sec_start:sec_end]
+        if not section_text.strip():
+            continue
+        sec_spans_local, _ = get_token_spans(section_text, tokenizer=tokenizer)
+        if not sec_spans_local:
+            continue
+        n = len(sec_spans_local)
+        sec_spans = [(sec_start + s, sec_start + e) for s, e in sec_spans_local]
+        heading = section_text.strip().splitlines()[0].lstrip("# ").strip() if section_text.strip() else ""
+        if n <= chunk_tokens:
+            prepend = prev_tail_spans if (len(prev_tail_spans) + n <= chunk_tokens) else []
+            if prepend:
+                c_start = prepend[0][0]
+                c_end = sec_end
+                tok_start = max(0, global_tok_offset - len(prepend))
+                tok_end = global_tok_offset + n
+            else:
+                c_start = sec_spans[0][0]
+                c_end = sec_spans[-1][1]
+                tok_start = global_tok_offset
+                tok_end = global_tok_offset + n
+            rec = add_chunk(c_start, c_end, tok_start, tok_end, heading)
+            # compute tail char spans of this chunk (last <= overlap tokens)
+            chunk_spans, _ = get_token_spans(rec["text"], tokenizer=tokenizer)
+            tail = chunk_spans[-overlap:] if overlap > 0 else []
+            prev_tail_spans = [(rec["char_start"] + s, rec["char_start"] + e) for s, e in tail]
+            global_tok_offset += n
+        else:
+            start = 0
+            while start < n:
+                end = min(start + chunk_tokens, n)
+                c_start = sec_spans[start][0]
+                c_end = sec_spans[end - 1][1]
+                rec = add_chunk(c_start, c_end, global_tok_offset + start, global_tok_offset + end, heading)
+                chunk_spans, _ = get_token_spans(rec["text"], tokenizer=tokenizer)
+                tail = chunk_spans[-overlap:] if overlap > 0 else []
+                prev_tail_spans = [(rec["char_start"] + s, rec["char_start"] + e) for s, e in tail]
+                if end >= n:
+                    break
+                start += stride
+            global_tok_offset += n
     return chunks
 
 
@@ -296,7 +353,9 @@ def rerank_via_llama_server(
 def _load_tokenizer_optional(cfg: Dict[str, Any], override_model: Optional[str] = None):
     ref = resolve_model_ref(cfg, override=override_model)
     try:
-        return load_tokenizer(ref, local_files_only=bool(cfg["model"].get("local_files_only", True)))
+        return load_tokenizer_robust(
+            cfg, ref, local_files_only=bool(cfg["model"].get("local_files_only", True))
+        )
     except Exception:
         return None
 
@@ -356,6 +415,7 @@ def build_rag_index(
     np.save(index_dir / "embeddings.npy", embeddings)
 
     index_type = "numpy_exact_ip"
+    index_file = "numpy_index.npy"
     try:
         import faiss  # type: ignore
 
@@ -363,8 +423,10 @@ def build_rag_index(
         index.add(embeddings)
         faiss.write_index(index, str(index_dir / "faiss.index"))
         index_type = "faiss_flat_ip"
+        index_file = "faiss.index"
     except Exception:
         index_type = "numpy_exact_ip"
+        np.save(index_dir / "numpy_index.npy", embeddings)
 
     meta = {
         "corpus_path": cfg["rag"]["corpus_path"],
@@ -374,9 +436,11 @@ def build_rag_index(
         "chunk_overlap": int(cfg["rag"]["chunk_overlap"]),
         "token_counter": counter_name,
         "n_chunks": len(chunks),
+        "max_chunk_tokens": max(c["n_tokens"] for c in chunks) if chunks else 0,
         "embedding_backend": backend_actual,
         "embedding_dim": int(embeddings.shape[1]),
         "index_type": index_type,
+        "index_file": index_file,
         "dense_metric": "inner_product_on_l2_normalized_vectors",
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "dry_run_cpu_build": bool(dry_run),

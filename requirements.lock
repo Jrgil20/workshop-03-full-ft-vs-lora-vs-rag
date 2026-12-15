@@ -1,0 +1,25 @@
+# EXP-03 exact runtime pins (Python 3.12).
+# Cold-staging laptop venv freeze was torch==2.15.0+cpu; on dgx-spark install the
+# matching CUDA 13.0/cu128 aarch64 torch 2.15.0 wheel first, then this lock.
+# Pinned from /tmp/opencode/staging-venv freeze plus exact PyPI pins for packages
+# absent from the CPU staging venv (faiss-cpu, nvidia-ml-py; bitsandbytes optional).
+torch==2.15.0
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface_hub==0.36.2
+accelerate==1.16.0
+peft==0.22.0
+trl==1.20.0
+datasets==5.0.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+numpy==2.5.5
+PyYAML==6.0.5
+psutil==7.2.2
+datasketch==2.0.0
+faiss-cpu==1.16.1
+nvidia-ml-py==13.620.70
+sentencepiece==0.2.3
+# Optional (enable only if aarch64/CUDA 13.0 wheel works; otherwise fallback chain handles it):
+# bitsandbytes==0.51.0

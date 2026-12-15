@@ -1,0 +1,39 @@
+{
+  "phase": "cold_staging",
+  "captured_at": "2026-12-15T11:24:14-0400",
+  "hostname": "pop-os",
+  "platform": "Linux-6.18.7-76061807-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "python_executable": "/tmp/opencode/staging-venv/bin/python",
+  "cpu_count": 8,
+  "git_commit": "c004f496e67b70c6fcc26ab18a32d709acb32382",
+  "git_branch": "main",
+  "git_dirty": true,
+  "torch_version": "2.15.0+cpu",
+  "cuda_available": false,
+  "packages": {
+    "transformers": "4.57.6",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "trl": "1.20.0",
+    "datasets": "5.0.1",
+    "pydantic": "2.14.4",
+    "faiss": null,
+    "datasketch": "2.0.0",
+    "psutil": "7.2.2",
+    "yaml": "6.0.5",
+    "bitsandbytes": null,
+    "sentence_transformers": null,
+    "numpy": "2.5.5"
+  },
+  "memory": {
+    "total_gib": 15.23,
+    "available_gib": 10.25,
+    "used_gib": 4.98,
+    "percent": 32.7
+  },
+  "free_h": "total        used        free      shared  buff/cache   available\nMem:            15Gi       5.0Gi       3.2Gi       605Mi       8.9Gi        10Gi\nSwap:           19Gi        24Ki        19Gi",
+  "nvidia_smi_query_rc": -1,
+  "nvidia_smi_query_error": "[Errno 2] No such file or directory: 'nvidia-smi'"
+}

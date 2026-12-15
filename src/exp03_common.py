@@ -22,6 +22,8 @@ import yaml
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
+os.environ.setdefault("PYTHONHASHSEED", "42")
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 
 # ---------------------------------------------------------------------------
@@ -379,6 +381,32 @@ def load_tokenizer(ref: str, local_files_only: bool = True, pad_side: str = "rig
     return tok
 
 
+def load_tokenizer_robust(
+    cfg: Dict[str, Any],
+    ref: str,
+    local_files_only: Optional[bool] = None,
+    pad_side: Optional[str] = None,
+):
+    """Load tokenizer from `ref`, falling back to cached HF tokenizer ids when a
+    local weights directory lacks tokenizer files (Spark local Qwen3-4B dir case)."""
+    if local_files_only is None:
+        local_files_only = bool(cfg["model"].get("local_files_only", True))
+    if pad_side is None:
+        pad_side = cfg.get("tokenizer", {}).get("pad_side", "right")
+    candidates: List[str] = [ref]
+    for cand in [cfg["model"].get("primary"), cfg["model"].get("fallback")]:
+        if cand and cand not in candidates:
+            candidates.append(cand)
+    last_exc: Optional[Exception] = None
+    for cand in candidates:
+        try:
+            return load_tokenizer(cand, local_files_only=local_files_only, pad_side=pad_side)
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            continue
+    raise RuntimeError(f"Unable to load tokenizer from candidates {candidates}: {last_exc}")
+
+
 def load_causal_lm(ref: str, local_files_only: bool = True, device: Optional[str] = None, torch_dtype: Optional[str] = None):
     import torch
     from transformers import AutoModelForCausalLM
@@ -387,6 +415,9 @@ def load_causal_lm(ref: str, local_files_only: bool = True, device: Optional[str
         device = "cuda" if torch.cuda.is_available() else "cpu"
     if torch_dtype is None:
         torch_dtype = "bfloat16" if (device == "cuda" and torch.cuda.is_bf16_supported()) else "float32"
+    if device == "cpu":
+        # CPU dry-runs use float32 for numerical sanity; CUDA runs keep native BF16 per plan.
+        torch_dtype = "float32"
     dtype = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}[torch_dtype]
     model = AutoModelForCausalLM.from_pretrained(
         ref,
@@ -554,7 +585,17 @@ def verify_prompt_loss_masking(
         )
         labels = ex["labels"]
         input_ids = ex["input_ids"]
-        # Rebuild first assistant prefix to independently check prompt masking for single-turn
+        full_text = apply_chat_template_safe(
+            tokenizer, messages, add_generation_prompt=False, enable_thinking=enable_thinking, tokenize=False
+        )
+        # Independent check over real token offsets: every user-content token must be masked.
+        try:
+            enc = tokenizer(
+                full_text, add_special_tokens=False, return_offsets_mapping=True, truncation=False
+            )
+            offsets = list(enc["offset_mapping"])
+        except Exception:
+            offsets = []
         if len(messages) == 2 and messages[0]["role"] == "user":
             prefix_ids = apply_chat_template_safe(
                 tokenizer,
@@ -564,8 +605,6 @@ def verify_prompt_loss_masking(
                 tokenize=True,
             )
             n_prefix = min(len(prefix_ids), len(labels))
-            # every token in the user prompt prefix (excluding final assistant header tokens?) must be -100
-            # Since assistant header belongs to prompt, the entire prefix must be masked.
             masked_prefix = sum(1 for x in labels[:n_prefix] if x == -100)
             total_prompt_masked += masked_prefix
             prompt_tokens_checked += n_prefix
@@ -573,6 +612,30 @@ def verify_prompt_loss_masking(
                 raise AssertionError(
                     f"Prompt loss masking failed for {rec.get('id')}: {masked_prefix}/{n_prefix} masked"
                 )
+        elif offsets:
+            search_from = 0
+            for m in messages:
+                if m["role"] != "user":
+                    continue
+                c_start = full_text.find(m["content"], search_from)
+                if c_start < 0:
+                    continue
+                c_end = c_start + len(m["content"])
+                search_from = c_end
+                user_positions = [
+                    ti for ti, (ts, te) in enumerate(offsets)
+                    if te > ts and ts < c_end and te > c_start
+                ]
+                if not user_positions:
+                    continue
+                masked = sum(1 for ti in user_positions if ti < len(labels) and labels[ti] == -100)
+                total_prompt_masked += masked
+                prompt_tokens_checked += len(user_positions)
+                if masked != len(user_positions):
+                    raise AssertionError(
+                        f"Multi-turn user prompt masking failed for {rec.get('id')}: "
+                        f"{masked}/{len(user_positions)} masked"
+                    )
         supervised = sum(1 for x in labels if x != -100)
         if supervised < 1:
             raise AssertionError(f"No supervised assistant tokens for {rec.get('id')}")

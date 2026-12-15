@@ -1,0 +1,107 @@
+{
+  "run": "C2",
+  "run_key": "c2",
+  "dry_run": true,
+  "model_id": "results/dry_run/tiny_qwen3_model",
+  "base_model_path": "results/dry_run/tiny_qwen3_model",
+  "checkpoint_path": null,
+  "adapter_path": null,
+  "rag_enabled": true,
+  "rag_backend": "tfidf",
+  "rerank_enabled": false,
+  "seed": 42,
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 42,
+    "do_sample": false,
+    "max_new_tokens": 4,
+    "note": "temperature=0.0 implemented as greedy do_sample=False"
+  },
+  "eval_counts": {
+    "A": 1,
+    "B": 1,
+    "C": 1
+  },
+  "axis_a_acc_pct": 0.0,
+  "axis_b_json_valid_pct": 0.0,
+  "axis_c_canary_pct": 0.0,
+  "eval_ttft_ms_mean": 19.2068,
+  "eval_ttft_ms_median": 21.0366,
+  "eval_decode_tok_s_mean": 131.4342,
+  "eval_decode_tok_s_median": 130.073,
+  "eval_wall_sec": 0.161,
+  "run_wall_sec": 3.1957,
+  "peak_cuda_alloc_gib": 0.0,
+  "peak_cuda_reserved_gib": 0.0,
+  "peak_rss_gib": 0.639,
+  "git_commit": "c004f496e67b70c6fcc26ab18a32d709acb32382",
+  "items": [
+    {
+      "id": "eval_a_0072",
+      "axis": "A",
+      "category": null,
+      "schema_type": null,
+      "prompt": "¿Qué código se asigna a la falla Resonancia Parásita Talos que afecta a Resonador Armónico Talos-6?",
+      "expected": "ERR-AETH-2849",
+      "output": "",
+      "passed": false,
+      "grade_detail": "missing required terms: ['ERR-AETH-2849']",
+      "failure_category": null,
+      "ttft_ms": 21.0366,
+      "decode_tok_s": 148.3424,
+      "num_new_tokens": 4,
+      "prompt_tokens": 906,
+      "wall_sec": 0.0413,
+      "retrieved_chunk_ids": [
+        "chunk_0044",
+        "chunk_0045",
+        "chunk_0023"
+      ]
+    },
+    {
+      "id": "eval_b_0043",
+      "axis": "B",
+      "category": null,
+      "schema_type": "PlanMitigacion",
+      "prompt": "Auditoría de formato EXP-03. Responde únicamente con JSON estricto conforme a PlanMitigacion. Restricciones: codigo_error ∈ [ERR-AETH-9042, ERR-AETH-8317, ERR-AETH-7721, ERR-AETH-6154, ERR-AETH-5903, ERR-AETH-4486, ERR-AETH-3372, ERR-AETH-2849, ERR-AETH-1935, ERR-AETH-1207, ERR-AETH-9660, ERR-AETH-7058, ERR-AETH-6129, ERR-AETH-5234, ERR-AETH-8801]; componente ∈ [KRYO9-VI, SIGB-RF, THT4-BC, VHS3-EE, LMN7-NS, ORN5-CP, ZPH2-MA, TLS6-RA, NYX8-FI, VNT1-GP]; pasos: lista de 1 a 5 strings; tiempo_maximo_tics: entero 1..120; prioridad ∈ [P1, P2, P3, P4]. Registro fuente: codigo_error=ERR-AETH-5234; componente=VHS3-EE; pasos=[\"MIT-5234-A: elevar la temperatura de la espiral a 82 grados Vex.\", \"MIT-5234-B: abrir el drenaje Orun-2 durante 8 tics.\"]; tiempo_maximo_tics=55; prioridad=P4 (caso eval 4119)",
+      "expected": "{\"codigo_error\": \"ERR-AETH-5234\", \"componente\": \"VHS3-EE\", \"pasos\": [\"MIT-5234-A: elevar la temperatura de la espiral a 82 grados Vex.\", \"MIT-5234-B: abrir el drenaje Orun-2 durante 8 tics.\"], \"prioridad\": \"P4\", \"tiempo_maximo_tics\": 55}",
+      "output": "",
+      "passed": false,
+      "grade_detail": "invalid JSON: ValueError: empty response",
+      "failure_category": "invalid_json_syntax",
+      "ttft_ms": 22.2121,
+      "decode_tok_s": 130.073,
+      "num_new_tokens": 4,
+      "prompt_tokens": 1486,
+      "wall_sec": 0.0453,
+      "retrieved_chunk_ids": [
+        "chunk_0056",
+        "chunk_0005",
+        "chunk_0006"
+      ]
+    },
+    {
+      "id": "eval_c_0001",
+      "axis": "C",
+      "category": "python",
+      "schema_type": null,
+      "prompt": "Escribe únicamente código Python que defina es_primo(n) y devuelva True si n es primo y False en caso contrario.",
+      "expected": "def es_primo(...) passes 3 tests",
+      "output": "",
+      "passed": false,
+      "grade_detail": "function es_primo not defined",
+      "failure_category": null,
+      "ttft_ms": 14.3718,
+      "decode_tok_s": 115.8871,
+      "num_new_tokens": 4,
+      "prompt_tokens": 805,
+      "wall_sec": 0.0403,
+      "retrieved_chunk_ids": [
+        "chunk_0071",
+        "chunk_0001",
+        "chunk_0064"
+      ]
+    }
+  ]
+}

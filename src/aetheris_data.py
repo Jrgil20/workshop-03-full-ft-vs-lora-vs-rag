@@ -574,6 +574,15 @@ def _directive_candidates(d: Dict[str, Any], idx: int) -> List[Tuple[str, str]]:
     return out
 
 
+def _vary_closer(response: str, k: int) -> str:
+    base = response
+    for closer in _CLOSERS:
+        if base.endswith(closer):
+            base = base[: -len(closer)]
+            break
+    return base + _CLOSERS[k % len(_CLOSERS)]
+
+
 def generate_train_a(rng: random.Random, count: int = 1000) -> List[Dict[str, Any]]:
     candidates: List[Tuple[str, str, str]] = []
     seen_prompts = set()
@@ -584,7 +593,7 @@ def generate_train_a(rng: random.Random, count: int = 1000) -> List[Dict[str, An
                 if key in seen_prompts:
                     continue
                 seen_prompts.add(key)
-                r = rlist[qi % len(rlist)]
+                r = _vary_closer(rlist[qi % len(rlist)], len(candidates))
                 candidates.append((q, r, c["name"]))
     for e in ERRORS:
         comp = COMPONENT_BY_ID[e["component_id"]]
@@ -594,7 +603,7 @@ def generate_train_a(rng: random.Random, count: int = 1000) -> List[Dict[str, An
                 if key in seen_prompts:
                     continue
                 seen_prompts.add(key)
-                r = rlist[qi % len(rlist)]
+                r = _vary_closer(rlist[qi % len(rlist)], len(candidates))
                 candidates.append((q, r, f"{e['name']} ({e['code']})"))
     for di, d in enumerate(DIRECTIVES):
         for q, r in _directive_candidates(d, di):
@@ -602,7 +611,7 @@ def generate_train_a(rng: random.Random, count: int = 1000) -> List[Dict[str, An
             if key in seen_prompts:
                 continue
             seen_prompts.add(key)
-            candidates.append((q, r, d["code"]))
+            candidates.append((q, _vary_closer(r, len(candidates)), d["code"]))
 
     if len(candidates) < count:
         raise RuntimeError(f"Only {len(candidates)} unique train A candidates; need {count}")

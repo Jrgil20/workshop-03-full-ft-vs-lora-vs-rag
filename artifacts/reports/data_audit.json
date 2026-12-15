@@ -1,0 +1,347 @@
+{
+  "experiment": "EXP-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico",
+  "generated_at": "2026-12-15T11:23:05-0400",
+  "seed": 42,
+  "tokenizer_used": true,
+  "split_counts": {
+    "train_ab.jsonl": {
+      "rows": 2000,
+      "expected": 2000,
+      "pass": true
+    },
+    "train_replay.jsonl": {
+      "rows": 300,
+      "expected": 300,
+      "pass": true
+    },
+    "train_format_only.jsonl": {
+      "rows": 1200,
+      "expected": 1200,
+      "pass": true
+    },
+    "eval_axis_a.jsonl": {
+      "rows": 100,
+      "expected": 100,
+      "pass": true
+    },
+    "eval_axis_b.jsonl": {
+      "rows": 100,
+      "expected": 100,
+      "pass": true
+    },
+    "eval_axis_c.jsonl": {
+      "rows": 50,
+      "expected": 50,
+      "pass": true
+    },
+    "train_ab_axis": {
+      "A": 1000,
+      "B": 1000
+    },
+    "train_format_breakdown": {
+      "context_grounded": 200,
+      "reused_b": 1000,
+      "multi_turn": 500
+    },
+    "split_counts_pass": true
+  },
+  "corpus": {
+    "path": "data/corpus/aetheris_v_manual.md",
+    "chars": 40558,
+    "words": 6230,
+    "estimated_pages_450w": 13.84,
+    "components_expected": 10,
+    "components_present": 21,
+    "component_ids_missing": [],
+    "error_codes_expected": 15,
+    "error_codes_distinct_in_manual": 15,
+    "error_codes_missing": [],
+    "mitigation_codes_expected": 45,
+    "mitigation_codes_distinct_in_manual": 45,
+    "mitigation_codes_missing": [],
+    "directives_expected": 10,
+    "directives_present": 10,
+    "directives_missing": [],
+    "banned_terms_checked": [
+      "kubernetes",
+      "docker",
+      "wikipedia",
+      "python",
+      "tensorflow",
+      "pytorch",
+      "lambda",
+      "aws",
+      "azure",
+      "gcp",
+      "linux",
+      "windows",
+      "nvidia",
+      "cuda",
+      "qwen",
+      "llama",
+      "gpt",
+      "sql",
+      "http",
+      "tcp",
+      "json",
+      "rest api",
+      "kubernetes",
+      "supabase",
+      "postgres",
+      "redis",
+      "kafka"
+    ],
+    "banned_terms_found": [],
+    "pass": true
+  },
+  "gate1_top3_prefix": {
+    "train_ab": {
+      "n_responses": 2000,
+      "distinct_prefixes": 483,
+      "top_prefix": "la ficha de",
+      "top_prefix_count": 41,
+      "top3_prefix_pct": 2.05,
+      "threshold_pct": 10.0,
+      "pass": true
+    },
+    "train_ab_all_assistant_turns": {
+      "n_responses": 3000,
+      "distinct_prefixes": 518,
+      "top_prefix": "confirmado el interes",
+      "top_prefix_count": 89,
+      "top3_prefix_pct": 2.9667,
+      "threshold_pct": 10.0,
+      "pass": true
+    },
+    "train_replay": {
+      "n_responses": 300,
+      "distinct_prefixes": 266,
+      "top_prefix": "based on the",
+      "top_prefix_count": 9,
+      "top3_prefix_pct": 3.0,
+      "threshold_pct": 10.0,
+      "pass": true
+    },
+    "train_format_only": {
+      "n_responses": 1200,
+      "distinct_prefixes": 345,
+      "top_prefix": "{\"componente_id\":\"lmn7-ns\",\"nombre\":\"nucleo de sincronia",
+      "top_prefix_count": 35,
+      "top3_prefix_pct": 2.9167,
+      "threshold_pct": 10.0,
+      "pass": true
+    },
+    "all_train": {
+      "n_responses": 3500,
+      "distinct_prefixes": 799,
+      "top_prefix": "{\"codigo_error\":\"err-aeth-5234\",\"componente\":\"vhs3-ee\",\"pasos\":[\"mit-5234-a: elevar la",
+      "top_prefix_count": 60,
+      "top3_prefix_pct": 1.7143,
+      "threshold_pct": 10.0,
+      "pass": true
+    },
+    "pass": true
+  },
+  "gate2_diversity_length": {
+    "train_ab": {
+      "n": 2000,
+      "tokenizer_used": true,
+      "length_tokens": {
+        "min": 29,
+        "p10": 35.0,
+        "median": 53.0,
+        "mean": 60.38,
+        "p90": 98.0,
+        "max": 108,
+        "std": 23.31,
+        "target_range": [
+          20,
+          250
+        ],
+        "in_range_count": 2000,
+        "in_range_pct": 100.0
+      },
+      "multi_turn_count": 1000,
+      "multi_turn_pct": 50.0,
+      "unique_final_responses": 1300,
+      "unique_final_response_pct": 65.0,
+      "multi_turn_required": true,
+      "criteria": {
+        "min_in_range_pct": 95.0,
+        "min_multi_turn_pct": 35.0,
+        "min_length_std": 10.0,
+        "min_unique_response_pct": 20.0
+      },
+      "pass": true
+    },
+    "train_replay": {
+      "n": 300,
+      "tokenizer_used": true,
+      "length_tokens": {
+        "min": 28,
+        "p10": 42.0,
+        "median": 102.5,
+        "mean": 104.12,
+        "p90": 169.0,
+        "max": 248,
+        "std": 47.76,
+        "target_range": [
+          20,
+          250
+        ],
+        "in_range_count": 300,
+        "in_range_pct": 100.0
+      },
+      "multi_turn_count": 0,
+      "multi_turn_pct": 0.0,
+      "unique_final_responses": 300,
+      "unique_final_response_pct": 100.0,
+      "multi_turn_required": false,
+      "criteria": {
+        "min_in_range_pct": 95.0,
+        "min_multi_turn_pct": null,
+        "min_length_std": 10.0,
+        "min_unique_response_pct": 20.0
+      },
+      "pass": true
+    },
+    "train_format_only": {
+      "n": 1200,
+      "tokenizer_used": true,
+      "length_tokens": {
+        "min": 45,
+        "p10": 46.0,
+        "median": 71.5,
+        "mean": 73.58,
+        "p90": 101.0,
+        "max": 108,
+        "std": 21.26,
+        "target_range": [
+          20,
+          250
+        ],
+        "in_range_count": 1200,
+        "in_range_pct": 100.0
+      },
+      "multi_turn_count": 500,
+      "multi_turn_pct": 41.6667,
+      "unique_final_responses": 350,
+      "unique_final_response_pct": 29.1667,
+      "multi_turn_required": true,
+      "criteria": {
+        "min_in_range_pct": 95.0,
+        "min_multi_turn_pct": 35.0,
+        "min_length_std": 10.0,
+        "min_unique_response_pct": 20.0
+      },
+      "pass": true
+    },
+    "all_train": {
+      "n": 3500,
+      "tokenizer_used": true,
+      "length_tokens": {
+        "min": 28,
+        "p10": 38.0,
+        "median": 57.0,
+        "mean": 68.65,
+        "p90": 105.0,
+        "max": 248,
+        "std": 28.57,
+        "target_range": [
+          20,
+          250
+        ],
+        "in_range_count": 3500,
+        "in_range_pct": 100.0
+      },
+      "multi_turn_count": 1500,
+      "multi_turn_pct": 42.8571,
+      "unique_final_responses": 1650,
+      "unique_final_response_pct": 47.1429,
+      "multi_turn_required": false,
+      "criteria": {
+        "min_in_range_pct": 95.0,
+        "min_multi_turn_pct": null,
+        "min_length_std": 10.0,
+        "min_unique_response_pct": 20.0
+      },
+      "pass": true
+    },
+    "pass": true
+  },
+  "dedup_train_intersect_val": {
+    "train_vs_val_exact_prompt_duplicates": 0,
+    "train_vs_val_exact_full_duplicates": 0,
+    "exact_prompt_examples": [],
+    "exact_full_examples": [],
+    "near_dup_prompt": {
+      "method": "MinHashLSH(128 perm) + inverted shingle index + exact 3-word-shingle Jaccard",
+      "lsh_used": true,
+      "threshold": 0.8,
+      "candidate_pairs_checked": 7406,
+      "pairs_ge_threshold": 0,
+      "pairs": [],
+      "max_candidate_jaccard": 0.7857,
+      "max_candidate_pair": {
+        "train": "train_format_only:3055",
+        "val": "eval_axis_b:119",
+        "jaccard": 0.7857,
+        "train_id": "format_b_0111",
+        "val_id": "eval_b_0077"
+      }
+    },
+    "near_dup_full_record": {
+      "method": "MinHashLSH(128 perm) + inverted shingle index + exact 3-word-shingle Jaccard",
+      "lsh_used": true,
+      "threshold": 0.8,
+      "candidate_pairs_checked": 8871,
+      "pairs_ge_threshold": 0,
+      "pairs": [],
+      "max_candidate_jaccard": 0.7719,
+      "max_candidate_pair": {
+        "train": "train_format_only:3055",
+        "val": "eval_axis_b:119",
+        "jaccard": 0.7719,
+        "train_id": "format_b_0111",
+        "val_id": "eval_b_0077"
+      }
+    },
+    "pass": true
+  },
+  "replay": {
+    "rows": 300,
+    "source": "yahma/alpaca-cleaned",
+    "source_url": "https://huggingface.co/datasets/yahma/alpaca-cleaned/resolve/main/alpaca_data_cleaned.json",
+    "license": "cc-by-4.0",
+    "seed": 42,
+    "disjoint_from_aetheris": true,
+    "meta": {
+      "source": "yahma/alpaca-cleaned",
+      "source_url": "https://huggingface.co/datasets/yahma/alpaca-cleaned/resolve/main/alpaca_data_cleaned.json",
+      "license": "cc-by-4.0",
+      "seed": 42,
+      "requested_rows": 300,
+      "rows_selected": 300,
+      "rows_total": 51760,
+      "rows_eligible": 19896,
+      "filter": "non-empty instruction/output; output 25-150 words; token length 20-250 when tokenizer available; no Aetheris overlap"
+    }
+  },
+  "loss_masking": {
+    "examples_checked": 45,
+    "prompt_tokens_checked": 6781,
+    "prompt_tokens_masked": 6781,
+    "prompt_masking_pct": 100.0,
+    "assistant_tokens_supervised": 2880,
+    "verified": true,
+    "sample_size": 45,
+    "status": "verified"
+  },
+  "c1_zero_contamination_gate": {
+    "status": "pending_c1_eval",
+    "axis_a_max_pct": 2.0,
+    "axis_c_min_pct": 75.0,
+    "note": "C1 hard gate is enforced by 05_eval_suite.py --run c1 on Spark."
+  },
+  "pass": true
+}

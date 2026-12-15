@@ -1,0 +1,19 @@
+{
+  "corpus_path": "data/corpus/aetheris_v_manual.md",
+  "corpus_sha256": "188f3820800473ae3387ba5fe910ab3dc74f714cada80981ad169107dd4053c6",
+  "corpus_words": 6230,
+  "chunk_tokens": 300,
+  "chunk_overlap": 50,
+  "token_counter": "hf_tokenizer",
+  "n_chunks": 73,
+  "max_chunk_tokens": 300,
+  "embedding_backend": "tfidf",
+  "embedding_dim": 4398,
+  "index_type": "numpy_exact_ip",
+  "index_file": "numpy_index.npy",
+  "dense_metric": "inner_product_on_l2_normalized_vectors",
+  "created_at": "2026-12-15T11:23:14-0400",
+  "dry_run_cpu_build": true,
+  "embedder_model": "tfidf_numpy_fallback",
+  "normalized": true
+}

@@ -1,0 +1,385 @@
+{
+  "experiment": "EXP-03",
+  "phase": "FASE 1 COLD STAGING (laptop CPU only, no SSH)",
+  "dry_run": true,
+  "note": "All checks below ran on CPU with the tiny randomly initialized Qwen3 fixture (9,780,928 params) or deterministic graders. Tiny-model scores and losses validate code paths only; they are NOT final experiment metrics. Final metrics.json/evidence artifacts are produced on Spark by 06_extract_evidence.py.",
+  "python_executable": "/tmp/opencode/staging-venv/bin/python",
+  "hf_home": "/tmp/opencode/hf-cache",
+  "steps": [
+    {
+      "name": "build_tiny_fixture",
+      "command": "/tmp/opencode/staging-venv/bin/python src/build_tiny_fixture.py --config configs/exp03.yaml",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/build_tiny_fixture.py",
+        "--config",
+        "configs/exp03.yaml"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 8.308,
+      "stdout_tail": "{\n  \"kind\": \"tiny_random_qwen3_fixture\",\n  \"note\": \"Randomly initialized Qwen3Config tiny model for CPU dry-runs only; no Qwen3-4B weights loaded.\",\n  \"tokenizer_source\": \"Qwen/Qwen3-4B-Instruct-2507\",\n  \"config\": {\n    \"vocab_size\": 151669,\n    \"hidden_size\": 64,\n    \"intermediate_size\": 128,\n    \"num_hidden_layers\": 2,\n    \"num_attention_heads\": 4,\n    \"num_key_value_heads\": 2,\n    \"head_dim\": 16,\n    \"max_position_embeddings\": 2048\n  },\n  \"n_params\": 9780928,\n  \"seed\": 42,\n  \"out_dir\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/tiny_qwen3_model\"\n}",
+      "stderr_tail": ""
+    },
+    {
+      "name": "data_audit_real",
+      "command": "/tmp/opencode/staging-venv/bin/python src/01_generate_and_audit_data.py --config configs/exp03.yaml --audit-only",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/01_generate_and_audit_data.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--audit-only"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 24.455,
+      "stdout_tail": "        250\n      ],\n      \"in_range_count\": 2000,\n      \"in_range_pct\": 100.0\n    },\n    \"multi_turn_count\": 1000,\n    \"multi_turn_pct\": 50.0,\n    \"unique_final_responses\": 1300,\n    \"unique_final_response_pct\": 65.0,\n    \"multi_turn_required\": true,\n    \"criteria\": {\n      \"min_in_range_pct\": 95.0,\n      \"min_multi_turn_pct\": 35.0,\n      \"min_length_std\": 10.0,\n      \"min_unique_response_pct\": 20.0\n    },\n    \"pass\": true\n  },\n  \"dedup_pass\": true,\n  \"exact_prompt_dups\": 0,\n  \"exact_full_dups\": 0,\n  \"near_prompt_ge\": 0,\n  \"near_full_ge\": 0,\n  \"masking_verified\": true\n}",
+      "stderr_tail": ""
+    },
+    {
+      "name": "build_rag_index_cpu_tfidf",
+      "command": "/tmp/opencode/staging-venv/bin/python src/02_build_rag_index.py --config configs/exp03.yaml --dry-run --embedding-backend tfidf",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/02_build_rag_index.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--dry-run",
+        "--embedding-backend",
+        "tfidf"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 8.563,
+      "stdout_tail": "{\n  \"n_chunks\": 73,\n  \"embedding_backend\": \"tfidf\",\n  \"index_type\": \"numpy_exact_ip\",\n  \"chunk_tokens\": 300,\n  \"chunk_overlap\": 50,\n  \"token_counter\": \"hf_tokenizer\",\n  \"recall_at_k_pct\": 100.0,\n  \"hits_at_k\": 100,\n  \"n_queries\": 100,\n  \"top_k\": 3,\n  \"passed\": true,\n  \"missing_gold_anchors\": []\n}",
+      "stderr_tail": ""
+    },
+    {
+      "name": "unit_tests",
+      "command": "/tmp/opencode/staging-venv/bin/python -m unittest discover -s tests -v",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 6.778,
+      "stdout_tail": "",
+      "stderr_tail": "test_python_correct_and_broken (test_exp03.TestAxisCGrader.test_python_correct_and_broken) ... ok\ntest_summary (test_exp03.TestAxisCGrader.test_summary) ... ok\ntest_canary_and_failure_selection_exact_counts (test_exp03.TestEvidenceExtractionHelpers.test_canary_and_failure_selection_exact_counts) ... ok\ntest_canary_requires_five_and_failures_requires_ten (test_exp03.TestEvidenceExtractionHelpers.test_canary_requires_five_and_failures_requires_ten) ... ok\nThe tokenizer you are loading from '/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/tiny_qwen3_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\ntest_apply_chat_template_and_masking_single_turn (test_exp03.TestMaskingAndTokenizer.test_apply_chat_template_and_masking_single_turn) ... ok\ntest_masking_multi_turn (test_exp03.TestMaskingAndTokenizer.test_masking_multi_turn) ... ok\ntest_chunking_overlap_and_anchors (test_exp03.TestTrainingAndRetrievalHelpers.test_chunking_overlap_and_anchors) ... ok\ntest_early_stopping_patience_two (test_exp03.TestTrainingAndRetrievalHelpers.test_early_stopping_patience_two) ... ok\ntest_optimizer_aliases (test_exp03.TestTrainingAndRetrievalHelpers.test_optimizer_aliases) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 4.136s\n\nOK"
+    },
+    {
+      "name": "tiny_lora_train_step",
+      "command": "/tmp/opencode/staging-venv/bin/python src/03_train_lora.py --run c3 --config configs/exp03.yaml --dry-run --model-path results/dry_run/tiny_qwen3_model --optimizer adamw_torch --epochs 1 --max-steps 2 --per-device-batch-size 1 --grad-accum 1 --max-seq-length 512 --max-examples 4 --eval-max-examples 2",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/03_train_lora.py",
+        "--run",
+        "c3",
+        "--config",
+        "configs/exp03.yaml",
+        "--dry-run",
+        "--model-path",
+        "results/dry_run/tiny_qwen3_model",
+        "--optimizer",
+        "adamw_torch",
+        "--epochs",
+        "1",
+        "--max-steps",
+        "2",
+        "--per-device-batch-size",
+        "1",
+        "--grad-accum",
+        "1",
+        "--max-seq-length",
+        "512",
+        "--max-examples",
+        "4",
+        "--eval-max-examples",
+        "2"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 8.005,
+      "stdout_tail": "[c3] epoch=1 eval_loss=11.938520 eval_examples=2 eval_tokens=19\n{\n  \"run\": \"c3\",\n  \"dry_run\": true,\n  \"model_id\": \"results/dry_run/tiny_qwen3_model\",\n  \"optimizer\": \"adamw_torch\",\n  \"lr\": 0.00015,\n  \"r\": 16,\n  \"alpha\": 32,\n  \"alpha_over_r\": 2.0,\n  \"global_steps\": 2,\n  \"train_loss_series\": [\n    11.964054,\n    11.976208\n  ],\n  \"eval_loss_series\": [\n    11.93852\n  ],\n  \"train_wall_sec\": 0.2697,\n  \"peak_rss_gib\": 0.7893,\n  \"peak_cuda_alloc_gib\": 0.0,\n  \"masking_verified\": true,\n  \"stop_reason\": \"max_steps\",\n  \"checkpoint_dir\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/checkpoints/c3_lora\"\n}",
+      "stderr_tail": "The tokenizer you are loading from 'results/dry_run/tiny_qwen3_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n`torch_dtype` is deprecated! Use `dtype` instead!\n/tmp/opencode/staging-venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.\n  warnings.warn("
+    },
+    {
+      "name": "tiny_full_ft_train_step",
+      "command": "/tmp/opencode/staging-venv/bin/python src/04_train_full_ft.py --run c4 --config configs/exp03.yaml --dry-run --model-path results/dry_run/tiny_qwen3_model --optimizer adamw_torch --epochs 1 --max-steps 2 --per-device-batch-size 1 --grad-accum 1 --max-seq-length 512 --max-examples 4 --eval-max-examples 2",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/04_train_full_ft.py",
+        "--run",
+        "c4",
+        "--config",
+        "configs/exp03.yaml",
+        "--dry-run",
+        "--model-path",
+        "results/dry_run/tiny_qwen3_model",
+        "--optimizer",
+        "adamw_torch",
+        "--epochs",
+        "1",
+        "--max-steps",
+        "2",
+        "--per-device-batch-size",
+        "1",
+        "--grad-accum",
+        "1",
+        "--max-seq-length",
+        "512",
+        "--max-examples",
+        "4",
+        "--eval-max-examples",
+        "2"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 7.874,
+      "stdout_tail": "{\n  \"run\": \"c4\",\n  \"dry_run\": true,\n  \"requested_optimizer\": \"adamw_torch\",\n  \"requested_model\": \"results/dry_run/tiny_qwen3_model\",\n  \"optimizer_used\": \"adamw_torch\",\n  \"model_used\": \"results/dry_run/tiny_qwen3_model\",\n  \"fallback_used\": false,\n  \"fallback_attempts\": [],\n  \"lr\": 2e-05,\n  \"global_steps\": 2,\n  \"train_loss_series\": [\n    11.964054,\n    11.976255\n  ],\n  \"eval_loss_series\": [\n    11.9397\n  ],\n  \"train_wall_sec\": 0.5338,\n  \"peak_rss_gib\": 0.8494,\n  \"peak_cuda_alloc_gib\": 0.0,\n  \"masking_verified\": true,\n  \"stop_reason\": \"max_steps\",\n  \"checkpoint_dir\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/checkpoints/c4_full_ft\"\n}",
+      "stderr_tail": "The tokenizer you are loading from 'results/dry_run/tiny_qwen3_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n`torch_dtype` is deprecated! Use `dtype` instead!"
+    },
+    {
+      "name": "tiny_eval_c1_fixture",
+      "command": "/tmp/opencode/staging-venv/bin/python src/05_eval_suite.py --config configs/exp03.yaml --run c1 --dry-run --model-path results/dry_run/tiny_qwen3_model --limit-per-axis 2 --max-new-tokens 8",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/05_eval_suite.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--run",
+        "c1",
+        "--dry-run",
+        "--model-path",
+        "results/dry_run/tiny_qwen3_model",
+        "--limit-per-axis",
+        "2",
+        "--max-new-tokens",
+        "8"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 7.482,
+      "stdout_tail": "{\n  \"run\": \"C1\",\n  \"dry_run\": true,\n  \"model_id\": \"results/dry_run/tiny_qwen3_model\",\n  \"adapter\": null,\n  \"rag\": false,\n  \"axis_a_acc_pct\": 0.0,\n  \"axis_b_json_valid_pct\": 0.0,\n  \"axis_c_canary_pct\": 0.0,\n  \"eval_ttft_ms_mean\": 9.1018,\n  \"eval_decode_tok_s_mean\": 141.7942,\n  \"peak_rss_gib\": 0.6373,\n  \"peak_cuda_alloc_gib\": 0.0,\n  \"c1_gate\": {\n    \"axis_a_acc_pct\": 0.0,\n    \"axis_c_canary_pct\": 0.0,\n    \"axis_a_max_pct\": 2.0,\n    \"axis_c_min_pct\": 75.0,\n    \"passed\": false,\n    \"enforced\": false,\n    \"dry_run\": true\n  },\n  \"report_path\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/artifacts/reports/c1_eval.json\"\n}",
+      "stderr_tail": "The tokenizer you are loading from 'results/dry_run/tiny_qwen3_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n`torch_dtype` is deprecated! Use `dtype` instead!"
+    },
+    {
+      "name": "tiny_eval_c2_rag_fixture",
+      "command": "/tmp/opencode/staging-venv/bin/python src/05_eval_suite.py --config configs/exp03.yaml --run c2 --dry-run --model-path results/dry_run/tiny_qwen3_model --limit-per-axis 1 --max-new-tokens 4",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/05_eval_suite.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--run",
+        "c2",
+        "--dry-run",
+        "--model-path",
+        "results/dry_run/tiny_qwen3_model",
+        "--limit-per-axis",
+        "1",
+        "--max-new-tokens",
+        "4"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 7.15,
+      "stdout_tail": "{\n  \"run\": \"C2\",\n  \"dry_run\": true,\n  \"model_id\": \"results/dry_run/tiny_qwen3_model\",\n  \"adapter\": null,\n  \"rag\": true,\n  \"axis_a_acc_pct\": 0.0,\n  \"axis_b_json_valid_pct\": 0.0,\n  \"axis_c_canary_pct\": 0.0,\n  \"eval_ttft_ms_mean\": 19.2068,\n  \"eval_decode_tok_s_mean\": 131.4342,\n  \"peak_rss_gib\": 0.639,\n  \"peak_cuda_alloc_gib\": 0.0,\n  \"c1_gate\": null,\n  \"report_path\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/artifacts/reports/c2_eval.json\"\n}",
+      "stderr_tail": "The tokenizer you are loading from 'results/dry_run/tiny_qwen3_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n`torch_dtype` is deprecated! Use `dtype` instead!"
+    },
+    {
+      "name": "tiny_eval_c3_lora_adapter_fixture",
+      "command": "/tmp/opencode/staging-venv/bin/python src/05_eval_suite.py --config configs/exp03.yaml --run c3 --dry-run --model-path results/dry_run/tiny_qwen3_model --limit-per-axis 1 --max-new-tokens 4",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/05_eval_suite.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--run",
+        "c3",
+        "--dry-run",
+        "--model-path",
+        "results/dry_run/tiny_qwen3_model",
+        "--limit-per-axis",
+        "1",
+        "--max-new-tokens",
+        "4"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 7.428,
+      "stdout_tail": "{\n  \"run\": \"C3\",\n  \"dry_run\": true,\n  \"model_id\": \"results/dry_run/tiny_qwen3_model\",\n  \"adapter\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/checkpoints/c3_lora\",\n  \"rag\": false,\n  \"axis_a_acc_pct\": 0.0,\n  \"axis_b_json_valid_pct\": 0.0,\n  \"axis_c_canary_pct\": 0.0,\n  \"eval_ttft_ms_mean\": 11.5133,\n  \"eval_decode_tok_s_mean\": 116.4356,\n  \"peak_rss_gib\": 0.643,\n  \"peak_cuda_alloc_gib\": 0.0,\n  \"c1_gate\": null,\n  \"report_path\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/artifacts/reports/c3_eval.json\"\n}",
+      "stderr_tail": "The tokenizer you are loading from 'results/dry_run/tiny_qwen3_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n`torch_dtype` is deprecated! Use `dtype` instead!\n/tmp/opencode/staging-venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.\n  warnings.warn("
+    },
+    {
+      "name": "tiny_eval_c4_full_ft_checkpoint_fixture",
+      "command": "/tmp/opencode/staging-venv/bin/python src/05_eval_suite.py --config configs/exp03.yaml --run c4 --dry-run --limit-per-axis 1 --max-new-tokens 4",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/05_eval_suite.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--run",
+        "c4",
+        "--dry-run",
+        "--limit-per-axis",
+        "1",
+        "--max-new-tokens",
+        "4"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 7.099,
+      "stdout_tail": "{\n  \"run\": \"C4\",\n  \"dry_run\": true,\n  \"model_id\": \"results/dry_run/tiny_qwen3_model\",\n  \"adapter\": null,\n  \"rag\": false,\n  \"axis_a_acc_pct\": 0.0,\n  \"axis_b_json_valid_pct\": 0.0,\n  \"axis_c_canary_pct\": 0.0,\n  \"eval_ttft_ms_mean\": 11.9734,\n  \"eval_decode_tok_s_mean\": 148.1748,\n  \"peak_rss_gib\": 0.6373,\n  \"peak_cuda_alloc_gib\": 0.0,\n  \"c1_gate\": null,\n  \"report_path\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/artifacts/reports/c4_eval.json\"\n}",
+      "stderr_tail": "The tokenizer you are loading from '/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/checkpoints/c4_full_ft' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.\n`torch_dtype` is deprecated! Use `dtype` instead!"
+    },
+    {
+      "name": "env_snapshot_dry_run",
+      "command": "/tmp/opencode/staging-venv/bin/python src/06_extract_evidence.py --config configs/exp03.yaml --dry-run --snapshot-only --phase cold_staging",
+      "command_argv": [
+        "/tmp/opencode/staging-venv/bin/python",
+        "src/06_extract_evidence.py",
+        "--config",
+        "configs/exp03.yaml",
+        "--dry-run",
+        "--snapshot-only",
+        "--phase",
+        "cold_staging"
+      ],
+      "exit_code": 0,
+      "passed": true,
+      "duration_sec": 7.401,
+      "stdout_tail": "{\n  \"env_snapshot\": \"/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/artifacts/reports/env_snapshot.json\",\n  \"phase\": \"cold_staging\"\n}",
+      "stderr_tail": "/tmp/opencode/staging-venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.\n  warnings.warn("
+    }
+  ],
+  "observed_checks": {
+    "all_steps_exit_zero": true,
+    "data_audit_pass": true,
+    "gate1_top3_prefix_train_ab_pct": 2.05,
+    "gate1_pass": true,
+    "gate2_pass": true,
+    "gate2_train_ab_length_tokens": {
+      "min": 29,
+      "p10": 35.0,
+      "median": 53.0,
+      "mean": 60.38,
+      "p90": 98.0,
+      "max": 108,
+      "std": 23.31,
+      "target_range": [
+        20,
+        250
+      ],
+      "in_range_count": 2000,
+      "in_range_pct": 100.0
+    },
+    "gate2_train_ab_multi_turn_pct": 50.0,
+    "dedup_pass": true,
+    "dedup_exact_prompt_dups": 0,
+    "dedup_exact_full_dups": 0,
+    "dedup_near_prompt_ge_threshold": 0,
+    "dedup_near_full_ge_threshold": 0,
+    "loss_masking_verified": true,
+    "rag_recall_at_k_pct": 100.0,
+    "rag_hits_at_k": 100,
+    "rag_n_queries": 100,
+    "rag_embedding_backend": "tfidf",
+    "rag_index_type": "numpy_exact_ip",
+    "rag_n_chunks": 73,
+    "rag_passed": true,
+    "unit_tests_count": 19,
+    "unit_tests_passed": true,
+    "lora_train_dry_run": {
+      "global_steps": 2,
+      "lr": 0.00015,
+      "alpha_over_r": 2.0,
+      "train_loss_series": [
+        11.964054,
+        11.976208
+      ],
+      "eval_loss_series": [
+        11.93852
+      ],
+      "peak_rss_gib": 0.7893,
+      "peak_cuda_alloc_gib": 0.0,
+      "masking_verified": true,
+      "gradient_checkpointing": false
+    },
+    "full_ft_train_dry_run": {
+      "global_steps": 2,
+      "lr": 2e-05,
+      "optimizer": "adamw_torch",
+      "train_loss_series": [
+        11.964054,
+        11.976255
+      ],
+      "eval_loss_series": [
+        11.9397
+      ],
+      "peak_rss_gib": 0.8494,
+      "peak_cuda_alloc_gib": 0.0,
+      "masking_verified": true,
+      "trainable_pct": 100.0,
+      "fallback_used": false,
+      "gradient_checkpointing": false
+    },
+    "tiny_eval_dry_run": {
+      "c1": {
+        "dry_run": true,
+        "axis_a_acc_pct": 0.0,
+        "axis_b_json_valid_pct": 0.0,
+        "axis_c_canary_pct": 0.0,
+        "eval_ttft_ms_mean": 9.1018,
+        "eval_decode_tok_s_mean": 141.7942,
+        "peak_rss_gib": 0.6373,
+        "c1_gate": {
+          "axis_a_acc_pct": 0.0,
+          "axis_c_canary_pct": 0.0,
+          "axis_a_max_pct": 2.0,
+          "axis_c_min_pct": 75.0,
+          "passed": false,
+          "enforced": false,
+          "dry_run": true
+        }
+      },
+      "c2": {
+        "dry_run": true,
+        "rag_enabled": true,
+        "rag_backend": "tfidf",
+        "peak_rss_gib": 0.639,
+        "dry_run_items": 3
+      },
+      "c3": {
+        "dry_run": true,
+        "adapter_path": "/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/checkpoints/c3_lora",
+        "peak_rss_gib": 0.643,
+        "dry_run_items": 3
+      },
+      "c4": {
+        "dry_run": true,
+        "checkpoint_path": "/home/jr_g/Develop/IA_Aplicada/experiments/lab-ia-local-slms-spark/exp-03-full-ft-vs-lora-vs-rag-y-olvido-catastrofico/results/dry_run/checkpoints/c4_full_ft",
+        "peak_rss_gib": 0.6373,
+        "dry_run_items": 3
+      }
+    },
+    "env_snapshot_dry_run": {
+      "phase": "cold_staging",
+      "python": "3.12.3",
+      "torch_version": "2.15.0+cpu",
+      "cuda_available": false,
+      "memory": {
+        "total_gib": 15.23,
+        "available_gib": 10.25,
+        "used_gib": 4.98,
+        "percent": 32.7
+      }
+    }
+  }
+}
